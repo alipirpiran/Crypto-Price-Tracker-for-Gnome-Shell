@@ -92,6 +92,7 @@ BTC/EUR
 ETH/LTC
 XRP/USDT
 BNB/BTC
+XNO/USDT
 
 ## License
 
