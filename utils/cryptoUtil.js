@@ -30,7 +30,35 @@ let _get_coingecko_data = async (Me) => {
   return coingecko_data;
 };
 
+// Many symbols are shared by several Coingecko entries (bridged, pegged or
+// unrelated tokens), and the first match in assets/coingecko.json is often not
+// the coin people mean: "ETH" resolves to a bridged opBNB token, "XLM" to a
+// meme token. Common symbols map straight to their canonical coin id.
+const CANONICAL_COINGECKO_IDS = {
+  btc: 'bitcoin',
+  eth: 'ethereum',
+  usdt: 'tether',
+  usdc: 'usd-coin',
+  bnb: 'binancecoin',
+  xrp: 'ripple',
+  doge: 'dogecoin',
+  ada: 'cardano',
+  ltc: 'litecoin',
+  dot: 'polkadot',
+  bch: 'bitcoin-cash',
+  xlm: 'stellar',
+  avax: 'avalanche-2',
+  ton: 'the-open-network',
+  xno: 'nano',
+  // Nano's ticker was NANO until 2021; the 'nano' symbol now belongs to an
+  // unrelated token, so keep the old ticker pointing at Nano as well.
+  nano: 'nano',
+};
+
 export let coingecko_symbol_to_id = async (symbol, Me) => {
+  const canonical = CANONICAL_COINGECKO_IDS[symbol.toLowerCase()];
+  if (canonical) return canonical;
+
   try {
     const data = await _get_coingecko_data(Me);
     for (const item of data) {
